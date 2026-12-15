@@ -1,6 +1,16 @@
 # Schnallbox for VI:MP
 
+[![Support Dr. Schnalli on Buy Me a Coffee](https://img.shields.io/badge/Buy%20Dr.%20Schnalli%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=151515)](https://buymeacoffee.com/drschnalli)
+
 An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs. The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
+
+## Preview
+
+![Server browser with fictional listings](docs/public.png)
+
+The screenshots use fictional server data. **Pfade** lets you select the game executable, a built VODKA release checkout and Wine. **Grafik** controls the display profile for your next launch. Client modules and their verified hashes still require a local configuration. Back up existing settings before updating. Selecting a runner records hashes of the starter and executable and checks them again before launch.
+
+![Launcher settings](docs/paths.png)
 
 ## Download and graphics settings
 

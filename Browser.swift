@@ -32,6 +32,7 @@ func run(_ args: [String]) throws -> Data {
   return data
 }
 struct Browser: View {
+  @State private var showPaths = false
   @State private var showSettings = false
   @AppStorage("graphics.console") var console = "series-s"
   @AppStorage("graphics.output") var output = "1920x1080"
@@ -65,7 +66,7 @@ struct Browser: View {
     }
   }
   func refresh() {
-    guard !loading && !joining else { return }
+    guard !loading && !joining && chosen == nil && !showSettings && !showPaths else { return }
     loading = true
     DispatchQueue.global().async {
       do {
@@ -139,7 +140,7 @@ struct Browser: View {
       HStack(spacing: 14) {
         Image(systemName: "steeringwheel").font(.largeTitle).foregroundStyle(.mint)
         VStack(alignment: .leading) {
-          Text("Schnallbox").font(.title.bold())
+          Text("VI:MP").foregroundStyle(.mint).font(.title.bold())
           Text(subtitle).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(.secondary)
         }
         Spacer()
@@ -154,6 +155,7 @@ struct Browser: View {
         }.disabled(loading || joining).keyboardShortcut("r")
       }
       HStack {
+        Button("Pfade") { showPaths = true }.disabled(joining).sheet(isPresented: $showPaths) { PathsPanel() }
         Button {
           showSettings = true
         } label: {
@@ -163,14 +165,25 @@ struct Browser: View {
         TextField("Server, Adresse oder Version", text: $search).textFieldStyle(.roundedBorder)
         Picker("", selection: $filter) {
           Text("Alle").tag(0)
-          Text("Spielbar").tag(1)
+          Text("Frei").tag(1)
           Text("★ Favoriten").tag(2)
         }.labelsHidden().pickerStyle(.segmented).frame(width: 310)
       }
+      let results = visible
       ScrollView {
         LazyVStack(spacing: 0) {
-          if visible.isEmpty { Text(loading ? "Suche Server …" : "Keine Treffer").padding(32) }
-          ForEach(visible) { s in
+          if results.isEmpty {
+            VStack(spacing: 12) {
+              Text(loading ? "Suche Server …" : failure ? "Serverliste nicht erreichbar" : "Keine Treffer")
+              if !loading {
+                if failure { Button("Erneut versuchen") { refresh() } }
+                else if filter != 0 || !search.isEmpty {
+                  Button("Alle Server anzeigen") { search = ""; filter = 0 }
+                }
+              }
+            }.frame(maxWidth: .infinity).padding(32)
+          }
+          ForEach(results) { s in
             row(s)
             Divider()
           }
