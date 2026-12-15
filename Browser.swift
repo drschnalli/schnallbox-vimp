@@ -16,6 +16,11 @@ func run(_ args: [String]) throws -> Data {
   }
   p.standardOutput = pipe
   p.standardError = pipe
+  var env = ProcessInfo.processInfo.environment
+  for key in ["console", "output", "rate", "fg", "display"] {
+    env["SCHNALLBOX_" + key.uppercased()] = UserDefaults.standard.string(forKey: "graphics." + key)
+  }
+  p.environment = env
   try p.run()
   let data = pipe.fileHandleForReading.readDataToEndOfFile()
   p.waitUntilExit()
@@ -27,6 +32,16 @@ func run(_ args: [String]) throws -> Data {
   return data
 }
 struct Browser: View {
+  @State private var showSettings = false
+  @AppStorage("graphics.console") var console = "series-s"
+  @AppStorage("graphics.output") var output = "1920x1080"
+  @AppStorage("graphics.fg") var fg = "2x"
+  @AppStorage("graphics.rate") var rate = "30"
+  var subtitle: String {
+    let profile = console == "series-x" ? "Series X" : "Series S"
+    return profile + " · " + String(output.split(separator: "x").last ?? "") + "p · " + rate
+      + " FPS · " + (fg == "off" ? "FG aus" : "FG 2×")
+  }
   @State private var servers: [Server] = []
   @State private var search = ""
   @State private var filter = 0
@@ -125,7 +140,7 @@ struct Browser: View {
         Image(systemName: "steeringwheel").font(.largeTitle).foregroundStyle(.mint)
         VStack(alignment: .leading) {
           Text("Schnallbox").font(.title.bold())
-          Text("VI:MP   /   VODKA   •   Series S   •   FG").foregroundStyle(.secondary)
+          Text(subtitle).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(.secondary)
         }
         Spacer()
         VStack(alignment: .trailing) {
@@ -139,6 +154,12 @@ struct Browser: View {
         }.disabled(loading || joining).keyboardShortcut("r")
       }
       HStack {
+        Button {
+          showSettings = true
+        } label: {
+          Label("Grafik", systemImage: "slider.horizontal.3")
+        }.disabled(joining).keyboardShortcut(",", modifiers: .command)
+          .sheet(isPresented: $showSettings) { LaunchSettings() }
         TextField("Server, Adresse oder Version", text: $search).textFieldStyle(.roundedBorder)
         Picker("", selection: $filter) {
           Text("Alle").tag(0)
@@ -187,5 +208,63 @@ struct Browser: View {
 @main struct Schnallbox: App {
   var body: some Scene {
     Window("Schnallbox – VI:MP", id: "browser") { Browser() }.defaultSize(width: 930, height: 680)
+  }
+}
+
+struct LaunchSettings: View {
+  @AppStorage("graphics.console") var console = "series-s"
+  @AppStorage("graphics.output") var output = "1920x1080"
+  @AppStorage("graphics.fg") var fg = "2x"
+  @AppStorage("graphics.rate") var rate = "30"
+  @AppStorage("graphics.display") var display = "windowed"
+  @Environment(\.dismiss) var dismiss
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Text("Grafik & Anzeige").font(.title.bold())
+      Text("Gilt für den nächsten Start. Änderungen werden automatisch gespeichert.")
+        .foregroundStyle(.secondary)
+      Form {
+        Picker("Konsolenprofil", selection: $console) {
+          Text("Series S").tag("series-s")
+          Text("Series X").tag("series-x")
+        }
+        Picker("Ausgabe", selection: $output) {
+          Text("1280 × 720").tag("1280x720")
+          Text("1920 × 1080").tag("1920x1080")
+          Text("2560 × 1440").tag("2560x1440")
+        }
+        Picker("FPS-Ziel vor FG", selection: $rate) {
+          ForEach(["20", "30", "40", "60"], id: \.self) { Text($0).tag($0) }
+        }
+        Picker("MetalFX Frame Generation", selection: $fg) {
+          Text("Aus").tag("off")
+          Text("2×").tag("2x")
+        }
+        Picker("Anzeige", selection: $display) {
+          Text("Fenster").tag("windowed")
+          Text("Randlos").tag("borderless")
+        }
+      }
+      Text(
+        "Die interne Auflösung kann abweichen. FG erzeugt Zwischenbilder. Das FPS-Ziel ist keine garantierte Bildrate."
+      ).font(.callout)
+      if console == "series-x" || output == "2560x1440" {
+        Label(
+          "Höherer Speicherbedarf möglich, besonders bei Series X.",
+          systemImage: "exclamationmark.triangle"
+        ).foregroundStyle(.orange)
+      }
+      HStack {
+        Button("Zurücksetzen") {
+          console = "series-s"
+          output = "1920x1080"
+          fg = "2x"
+          rate = "30"
+          display = "windowed"
+        }
+        Spacer()
+        Button("Fertig") { dismiss() }.keyboardShortcut(.defaultAction)
+      }
+    }.padding(24).frame(width: 490)
   }
 }

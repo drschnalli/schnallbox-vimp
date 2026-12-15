@@ -32,6 +32,20 @@ class LauncherTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     launch.prepare(config, [])
 
+    def test_graphics(self):
+        with patch.dict("os.environ", {"SCHNALLBOX_CONSOLE": "series-x", "SCHNALLBOX_FG": "off",
+                                       "SCHNALLBOX_OUTPUT": "2560x1440", "SCHNALLBOX_RATE": "40",
+                                       "SCHNALLBOX_DISPLAY": "borderless"}):
+            console, flags = launch.graphics()
+            self.assertEqual(console, "series-x")
+            self.assertEqual(flags["LARP_FRAME_GENERATION"], "off")
+            self.assertEqual(flags["LARP_RESOLUTION"], "2560x1440")
+            self.assertEqual(flags["LARP_FRAME_RATE"], "40")
+            self.assertEqual(flags["LARP_DISPLAY_MODE"], "borderless")
+        with patch.dict("os.environ", {"SCHNALLBOX_FG": "3x"}):
+            with self.assertRaises(SystemExit):
+                launch.graphics()
+
     def test_stale_selection(self):
         with self.assertRaises(SystemExit):
             launch.catalog.select([], "example.org:30120", "invalid")

@@ -2,6 +2,12 @@
 
 An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs. The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
 
+## Download and graphics settings
+
+The [latest release](https://github.com/drschnalli/schnallbox-vimp/releases/latest) includes an Apple silicon DMG and a SHA-256 checksum. The app is ad-hoc signed and not notarized. macOS may block it. You can also build from source.
+
+Click **Grafik** or press ⌘, to select Series S or Series X, 720p / 1080p / 1440p output, a 20 / 30 / 40 / 60 FPS target, MetalFX interpolation off or 2×, and windowed or borderless display. Choices persist in local defaults and apply on the next launch. **Zurücksetzen** restores the original profile. The header shows requested settings. Actual internal resolution, FPS and interpolation depend on your runner and hardware. Higher profiles may exceed available memory.
+
 ## Build and browse
 
 Use macOS 13 or later with Xcode Command Line Tools, Swift and Python 3 available at `/usr/bin/python3`. Build from the repository root.
@@ -27,7 +33,7 @@ open -e "$dir/config.json"
 ```
 
 4. Replace all placeholder paths with absolute local paths. Use `shasum -a 256` on each verified module and enter its lowercase digest. Optional top-level keys `VODKA_GPTK_LIB` and `VODKA_FXC` point to an existing library directory and compiler DLL. Recheck hashes after updates.
-5. The launcher requests Series S, 1080p output, 30 FPS and 2× frame generation. These are requested settings, not measured performance. Each edition uses its own Wine prefix, profile, cache and last-launch.log under the directory above. A fresh prefix may need additional setup. Keep local configs, logs and identity files private.
+5. By default the launcher requests Series S, 1080p output, 30 FPS and 2× frame generation. These are requested settings, not measured performance. Each edition uses its own Wine prefix, profile, cache and last-launch.log under the directory above. A fresh prefix may need additional setup. Keep local configs, logs and identity files private.
 
 ## Joining
 

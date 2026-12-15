@@ -53,6 +53,23 @@ def verify_mods(folder, expected):
                 "Prüfsumme stimmt nicht: " + name)
 
 
+def graphics():
+    """Only accept the preset values exposed by the macOS UI."""
+    def value(key, choices):
+        item = os.environ.get("SCHNALLBOX_" + key, choices[0])
+        if item not in choices:
+            raise SystemExit("Grafikeinstellungen zurücksetzen: " + key)
+        return item
+
+    return value("CONSOLE", ("series-s", "series-x")), {
+        "LARP_RESOLUTION": value("OUTPUT", ("1920x1080", "1280x720", "2560x1440")),
+        "LARP_FRAME_GENERATION": value("FG", ("2x", "off")),
+        "LARP_FRAME_RATE": value("RATE", ("30", "20", "40", "60")),
+        "LARP_DISPLAY_MODE": value("DISPLAY", ("windowed", "borderless")),
+        "LARP_UPSCALER_SCALE": "0.66666667",
+    }
+
+
 def prepare(cfg, args):
     version, extra = choose(args)
     require(version in cfg["profiles"], "Kein lokales Profil für " + version)
@@ -77,8 +94,10 @@ def prepare(cfg, args):
                LARP_NO_MODS="0", LARP_MODS_DIR=win(mods), LARP_RESOLUTION="1920x1080",
                LARP_FRAME_RATE="30", LARP_FRAME_GENERATION="2x")
     env.update(extra)
+    console, overrides = graphics()
+    env.update(overrides)
 
-    command = ["/bin/sh", str(starter), "run", "--console", "series-s",
+    command = ["/bin/sh", str(starter), "run", "--console", console,
                str(game), "--execute", "--", "-skipToIIS"]
     return command, env, vodka
 

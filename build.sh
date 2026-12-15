@@ -11,8 +11,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>community.schnallbox.vimp</string>
 <key>CFBundleExecutable</key><string>Browser</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>2</string>
 </dict></plist>
 PLIST
 MACOSX_DEPLOYMENT_TARGET=13.0 xcrun swiftc -parse-as-library Browser.swift -o "$app/Contents/MacOS/Browser"
