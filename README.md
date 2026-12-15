@@ -4,6 +4,24 @@
 
 An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs. The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
 
+## TV mode for Steam Link
+
+![TV mode using fictional servers](docs/tv.png)
+
+Click **TV-Modus** or add the app as a non-Steam shortcut on your Mac and set launch options to `--tv`. The app uses the current display's available area. The directory runs inside Schnallbox. There is no Steam matchmaking integration.
+
+| Action | Controller | Keyboard / Steam Input |
+| --- | --- | --- |
+| Move | D-pad up/down or left stick | ↑ / ↓ |
+| Filter | D-pad left/right or shoulders | ← / → |
+| Jump five | Triggers | Page Up / Page Down |
+| Select, then confirm | A twice | Return twice |
+| Back to list or desktop | B | Escape |
+| Favorite | X | Space |
+| Refresh | Y | R |
+
+TV mode starts with available servers. Release A before confirming. For iPad touch, select a row and tap the large action button. If Steam Link does not expose a gamepad to macOS, use a Steam Input keyboard layout. The launcher listens while focused. Keep your gameplay bindings separate. Test the display and input on your own devices before relying on remote control.
+
 ## Preview
 
 ![Server browser with fictional listings](docs/public.png)

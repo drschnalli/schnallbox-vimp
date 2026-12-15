@@ -32,6 +32,7 @@ func run(_ args: [String]) throws -> Data {
   return data
 }
 struct Browser: View {
+  @State private var couch = CommandLine.arguments.contains("--tv")
   @State private var showPaths = false
   @State private var showSettings = false
   @AppStorage("graphics.console") var console = "series-s"
@@ -136,6 +137,33 @@ struct Browser: View {
     }.padding(.vertical, 8).padding(.horizontal, 12)
   }
   var body: some View {
+    Group {
+      if couch {
+        TVBrowser(title:"VI:MP", profile:subtitle,entries:visible,status:status,message:message,
+                  blocked:failure || loading,busy:joining,launch:{s,_ in join(s)},refresh:refresh,exit:{couch=false},stars:$stars)
+      } else { desktop }
+    }
+      .onAppear {
+        NSApp.activate(ignoringOtherApps: true)
+        refresh()
+      }
+      .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in refresh() }
+      .alert(
+        "Mit Server verbinden?",
+        isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
+        presenting: chosen
+      ) { s in
+        Button("Abbrechen", role: .cancel) {}
+        Button("VODKA starten") { join(s) }
+      } message: { s in
+        Text(
+          verbatim: s.name + "\n" + s.id + " · " + s.version + "\n"
+            + (s.official ? "Offizieller Server." : "Community-Server mit eigenen Spielskripten.")
+            + (s.version.contains("beta")
+              ? "\nExperimenteller Client, auf dem Mac noch nicht im Spiel geprüft." : ""))
+      }
+  }
+  var desktop: some View {
     VStack(spacing: 16) {
       HStack(spacing: 14) {
         Image(systemName: "steeringwheel").font(.largeTitle).foregroundStyle(.mint)
@@ -162,6 +190,7 @@ struct Browser: View {
           Label("Grafik", systemImage: "slider.horizontal.3")
         }.disabled(joining).keyboardShortcut(",", modifiers: .command)
           .sheet(isPresented: $showSettings) { LaunchSettings() }
+        Button("TV-Modus") { search=""; filter=0;couch=true }.disabled(joining)
         TextField("Server, Adresse oder Version", text: $search).textFieldStyle(.roundedBorder)
         Picker("", selection: $filter) {
           Text("Alle").tag(0)
@@ -197,25 +226,6 @@ struct Browser: View {
         Spacer()
       }
     }.padding(22).frame(minWidth: 820, minHeight: 520).preferredColorScheme(.dark)
-      .onAppear {
-        NSApp.activate(ignoringOtherApps: true)
-        refresh()
-      }
-      .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in refresh() }
-      .alert(
-        "Mit Server verbinden?",
-        isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
-        presenting: chosen
-      ) { s in
-        Button("Abbrechen", role: .cancel) {}
-        Button("VODKA starten") { join(s) }
-      } message: { s in
-        Text(
-          verbatim: s.name + "\n" + s.id + " · " + s.version + "\n"
-            + (s.official ? "Offizieller Server." : "Community-Server mit eigenen Spielskripten.")
-            + (s.version.contains("beta")
-              ? "\nExperimenteller Client, auf dem Mac noch nicht im Spiel geprüft." : ""))
-      }
   }
 }
 @main struct Schnallbox: App {
@@ -280,4 +290,11 @@ struct LaunchSettings: View {
       }
     }.padding(24).frame(width: 490)
   }
+}
+
+extension Server {
+ var tvID:String { id+"|"+version }
+ var tvDetail:String { (official ? "Offiziell":"Community")+" · "+version }
+ var tvHint:String { "VI:MP erhält die gewählte Serveradresse. Nur vertrauenswürdigen Servern beitreten." }
+ var tvButton:String { "A  Beitreten" }
 }
