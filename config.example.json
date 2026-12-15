@@ -1,0 +1,14 @@
+{
+  "vodka": "/path/to/vodka-macos",
+  "wine": "/path/to/wine",
+  "game": "/path/to/game_scarlett_master.exe",
+  "profiles": {
+    "0.3.2": {
+      "mods": "/path/to/dedicated-mods",
+      "sha256": {
+        "ViceHook.dll": "replace-with-verified-sha256",
+        "vimp.asi": "replace-with-verified-sha256"
+      }
+    }
+  }
+}

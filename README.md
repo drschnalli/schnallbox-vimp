@@ -1,0 +1,42 @@
+# Schnallbox for VI:MP
+
+An independent SwiftUI server browser and optional VODKA launcher for Apple silicon Macs. The German interface includes search, local favorites, availability filters and a 30-second refresh. Press ⌘R to refresh manually.
+
+## Build and browse
+
+Use macOS 13 or later with Xcode Command Line Tools, Swift and Python 3 available at `/usr/bin/python3`. Build from the repository root.
+
+```sh
+./build.sh
+open "build/Schnallbox VIMP.app"
+```
+
+The build is locally ad-hoc signed. The browser reads the public directory at `masterlist.vimp.app` over HTTPS. Browsing requires no game files. Opening the app contacts that directory and favorites stay in local app preferences.
+
+## Optional launch setup
+
+1. Prepare a working dedicated [VODKA macOS](https://github.com/mathiash98/vodka-macos) release checkout, a compatible Wine and D3DMetal installation and your own authorized game files. The expected runner is `tools/macos/vodka.sh` with a prebuilt `target/x86_64-pc-windows-gnullvm/release/vodka.exe`. No dependencies, plugins, game data or binaries are bundled.
+2. Obtain vimp.asi and a compatible ViceHook.dll separately from trusted, compatible sources. See the [VI:MP project](https://github.com/VI-MP/VI-MP). Use a dedicated folder containing only these native modules. Check release provenance and hashes before use. Local hashes detect subsequent changes, they do not establish trust.
+3. Create your private config outside the repository.
+
+```sh
+dir="$HOME/Library/Application Support/Schnallbox/VIMP"
+mkdir -p "$dir"
+cp -n config.example.json "$dir/config.json"
+open -e "$dir/config.json"
+```
+
+4. Replace all placeholder paths with absolute local paths. Use `shasum -a 256` on each verified module and enter its lowercase digest. Optional top-level keys `VODKA_GPTK_LIB` and `VODKA_FXC` point to an existing library directory and compiler DLL. Recheck hashes after updates.
+5. The launcher requests Series S, 1080p output, 30 FPS and 2× frame generation. These are requested settings, not measured performance. Each edition uses its own Wine prefix, profile, cache and last-launch.log under the directory above. A fresh prefix may need additional setup. Keep local configs, logs and identity files private.
+
+## Joining
+
+Select a server and confirm **Beitreten**. The launcher fetches the directory again, checks for a free slot and an exact version match, and passes the selected address through VIMP_SERVER. Closed, unverified and unsupported listings remain visible. This version recognizes 0.3.2, 0.3.2-beta.1 and 0.3.1. Add a separate profile and directory for each client version you use. The launcher requests voice and log uploads off via environment variables. Check the client settings independently.
+
+Only connect to servers you trust. Server listings are third-party data. The launcher does not bypass login, permissions or server checks. A successful process start does not confirm gameplay or connectivity.
+
+## Checks
+
+Run `/usr/bin/python3 -B test_launcher.py` for offline tests with synthetic data. Run `/usr/bin/python3 -B catalog.py` for a live directory check. No game starts during either check.
+
+This is an unofficial community project, independent of VI:MP, VODKA and the game publisher.

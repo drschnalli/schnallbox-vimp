@@ -1,0 +1,11 @@
+build/
+.DS_Store
+__pycache__/
+config.json
+*.key
+*.dll
+*.asi
+*.log
+*.exe
+*.zip
+*.app/
